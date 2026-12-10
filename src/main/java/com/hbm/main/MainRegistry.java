@@ -2,6 +2,7 @@ package com.hbm.main;
 
 import com.google.common.collect.ImmutableList;
 import com.hbm.blocks.BlockEnums.EnumStoneType;
+import com.hbm.blocks.BlockTags;
 import com.hbm.blocks.ModBlocks;
 import com.hbm.blocks.generic.BlockToolConversion;
 import com.hbm.commands.*;
@@ -267,6 +268,7 @@ public class MainRegistry {
 		MaterialShapes.customShapesInit();
 		proxy.registerPreRenderInfo();
 		ModBlocks.mainRegistry();
+		BlockTags.init();
 		ModItems.mainRegistry();
 		proxy.registerRenderInfo();
 		HbmWorld.mainRegistry();
@@ -1680,6 +1682,10 @@ public class MainRegistry {
 		ignoreMappings.add("hbm:item.waste_plate_sa326");
 		ignoreMappings.add("hbm:item.waste_plate_ra226be");
 		ignoreMappings.add("hbm:item.waste_plate_pu238be");
+		ignoreMappings.add("hbm:item.singularity_counter_resonant");
+		ignoreMappings.add("hbm:item.singularity_super_heated");
+		ignoreMappings.add("hbm:item.black_hole");
+		ignoreMappings.add("hbm:item.singularity_spark");
 		
 		/// REMAP ///
 		remapItems.put("hbm:item.gadget_explosive8", ModItems.early_explosive_lenses);
