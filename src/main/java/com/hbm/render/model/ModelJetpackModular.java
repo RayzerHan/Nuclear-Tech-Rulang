@@ -5,20 +5,25 @@ import java.util.Random;
 import org.lwjgl.opengl.GL11;
 
 import com.hbm.extprop.HbmPlayerProps;
+import com.hbm.handler.ArmorModHandler;
+import com.hbm.items.ModItems;
 import com.hbm.items.armor.jetpack.JetpackModular;
 import com.hbm.items.armor.jetpack.JetpackModular.JetpackMode;
 import com.hbm.items.armor.jetpack.JetpackPart.EnumJetpackPart;
+import com.hbm.items.weapon.sedna.factory.XFactoryJetpack;
 import com.hbm.main.ModEventHandlerClient;
 import com.hbm.main.ResourceManager;
 import com.hbm.render.loader.ModelRendererObj;
 import com.hbm.util.Vec3NT;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;
 import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.ResourceLocation;
 
 public class ModelJetpackModular extends ModelArmorBase {
 	
@@ -49,6 +54,12 @@ public class ModelJetpackModular extends ModelArmorBase {
 
 		public ModelRendererJetpack() { super(null); }
 		public void setContext(ItemStack stack, EntityLivingBase entity, float interp) {
+			if(stack != null) {
+				if(stack.getItem() != ModItems.jetpack_modular) {
+					ItemStack jetpack = ArmorModHandler.pryMods(stack)[ArmorModHandler.plate_only];
+					if(jetpack.getItem() == ModItems.jetpack_modular) stack = jetpack;
+				}
+			}
 			this.stackCtx = stack;
 			this.entityCtx = entity;
 			this.interpCtx = interp;
@@ -133,7 +144,7 @@ public class ModelJetpackModular extends ModelArmorBase {
 		if(flightModel == EnumJetpackPart.WINGS) {
 			
 			bindTexture(ResourceManager.jetpack_wings);
-			double extension = inSlot ? 12 : wings * 12;;
+			double extension = inSlot ? 12 : wings * 12;
 			
 			GL11.glPushMatrix();
 			GL11.glTranslated(-extension, 0, 0);
@@ -145,8 +156,75 @@ public class ModelJetpackModular extends ModelArmorBase {
 			ResourceManager.jetpack_universal.renderPart("WingRight");
 			GL11.glPopMatrix();
 		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_LMG) {
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_lmg, "LMGLeft", "LMGRight");
+		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_HMG) {
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_hmg, "HMGLeft", "HMGRight");
+		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_LASER) {
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_laser, "LaserLeft", "LaserRight");
+		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_ROCKET) {
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_rocket, "RocketLeft", "RocketRight");
+		}
+		
+		if(flightModel == EnumJetpackPart.WINGS_BOMB) {
+			double extension = inSlot ? 12 : wings * 12;
+			renderWings(extension, ResourceManager.jetpack_bomb, "BombLeft", "BombRight");
+			
+			int amount = inSlot ? 2 : XFactoryJetpack.MAG_BOMB.getAmount(stack, null);
+			double bScale = 3;
+			
+			if(amount >= 2) {
+				GL11.glPushMatrix();
+				GL11.glTranslated(-extension + 23, 3, -3);
+				GL11.glRotated(90, 1, 0, 0);
+				GL11.glScaled(bScale, bScale, bScale);
+				Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.fatman_mininuke_tex);
+				ResourceManager.fatman.renderPart("MiniNuke");
+				GL11.glPopMatrix();
+			}
+
+			if(amount >= 1) {
+				GL11.glPushMatrix();
+				GL11.glTranslated(extension - 23, 3, -3);
+				GL11.glRotated(90, 1, 0, 0);
+				GL11.glScaled(bScale, bScale, bScale);
+				Minecraft.getMinecraft().getTextureManager().bindTexture(ResourceManager.fatman_mininuke_tex);
+				ResourceManager.fatman.renderPart("MiniNuke");
+				GL11.glPopMatrix();
+			}
+		}
 
 		GL11.glShadeModel(GL11.GL_FLAT);
+		GL11.glPopMatrix();
+	}
+	
+	public static void renderWings(double extension, ResourceLocation texture, String left, String right) {
+		
+		GL11.glPushMatrix();
+		GL11.glTranslated(-extension, 0, 0);
+		bindTexture(ResourceManager.jetpack_wings);
+		ResourceManager.jetpack_universal.renderPart("WingLeft");
+		bindTexture(texture);
+		ResourceManager.jetpack_universal.renderPart(left);
+		GL11.glPopMatrix();
+		
+		GL11.glPushMatrix();
+		GL11.glTranslated(extension, 0, 0);
+		bindTexture(ResourceManager.jetpack_wings);
+		ResourceManager.jetpack_universal.renderPart("WingRight");
+		bindTexture(texture);
+		ResourceManager.jetpack_universal.renderPart(right);
 		GL11.glPopMatrix();
 	}
 	
